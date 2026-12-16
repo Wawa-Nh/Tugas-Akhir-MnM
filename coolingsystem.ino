@@ -1,7 +1,8 @@
 #include <AccelStepper.h>
 #include <LiquidCrystal_I2C.h>
+#include <Wire.h>
 
-// Essentialss
+// Essentials
 volatile int currentMode = 1; // Maintain / Cooling / Disabled
 volatile int previousMode = 0; // Fallback after interrupt
 AccelStepper stepperMotor(1, 25, 26); // Motor controller
@@ -9,8 +10,8 @@ LiquidCrystal_I2C displayLCD(0x27, 16, 2); // LCD controller (16x2 at address 0x
 volatile bool interruptTriggered = false; // Flags pushbutton press
 volatile bool disableInt = false; // Keeps Interrupt disabled until disable period is over
 
-// Temperature threshold constant (switch modes at room temperature [16°C] )
-const int tempThreshold = 2464; // 16°C in NTC Sensor
+// Temperature threshold constant (switch modes at freezing [0°C] )
+const int tempThreshold = 3156; // 0°C in NTC Sensor
 const float BETA = 3950.0; // Constant for Steinhart-hart formula (Analog > Celcius)
 
 // ADC and Motor adjustment variables based off temperature
@@ -56,8 +57,8 @@ void setup() {
   pinMode(26, OUTPUT); // Motor Driver Dir - PWM
   pinMode(25, OUTPUT); // Motor Driver Step - PWM
 
-  pinMode(19, OUTPUT); // Yellow LED - Reduce Temperature
-  pinMode(18, OUTPUT); // Green LED - Temperature within range
+  pinMode(19, OUTPUT); // Green LED - Maintain Temperature
+  pinMode(18, OUTPUT); // Yellow LED - Active Cooling
   pinMode(17, OUTPUT); // Red LED - Interrupt active, stop Cooling
 
   pinMode(4, INPUT_PULLUP); // Pushbutton - Interrupt falling edge
@@ -66,7 +67,8 @@ void setup() {
 
   stepperMotor.setMaxSpeed(1400); // 7 Revolutons/s
 
-  // Initialize LCD and turn on backlight to make text visible 
+  // Initialize LCD and turn on backlight to make text visible
+  Wire.begin(21, 22); 
   displayLCD.init();
   displayLCD.backlight();
 

@@ -10,8 +10,8 @@ LiquidCrystal_I2C displayLCD(0x27, 16, 2); // LCD controller (16x2 at address 0x
 volatile bool interruptTriggered = false; // Flags pushbutton press
 volatile bool disableInt = false; // Keeps Interrupt disabled until disable period is over
 
-// Temperature threshold constant (switch modes at freezing [0°C] )
-const int tempThreshold = 3156; // 0°C in NTC Sensor
+// Temperature threshold constant (switch modes at 28.0°C)
+const int tempThreshold = 1913; // 28.0°C in NTC Sensor
 const float BETA = 3950.0; // Constant for Steinhart-hart formula (Analog > Celcius)
 
 // ADC and Motor adjustment variables based off temperature
@@ -65,10 +65,12 @@ void setup() {
 
   attachInterrupt(digitalPinToInterrupt(4), pauseCooling, FALLING); // Trigger interrupt on falling edge
 
-  stepperMotor.setMaxSpeed(1400); // 7 Revolutons/s
+  stepperMotor.setMaxSpeed(800); // 4 Revolutons/s
 
   // Initialize LCD and turn on backlight to make text visible
-  Wire.begin(21, 22); 
+  delay(100);
+  Wire.begin(21, 22);
+  Wire.setTimeOut(50); // Recover if I2c hangs after 50 ms
   displayLCD.init();
   displayLCD.backlight();
 
@@ -110,8 +112,9 @@ void loop() {
     Serial.print("Cooling Status: ");
 
     if (currentMode == 3){
+      Serial.println("Disabled, Elapsed time: ");
+      Serial.println(globalMillis-disableTimer);
       
-      Serial.println("Disabled");
 
       if (globalMillis - disableTimer >= 5000){
         currentMode = previousMode;
@@ -151,8 +154,8 @@ void loop() {
       
       }else{ // Temp within or lower than room temperature
       
-        motorStep = map(tempValue, tempThreshold, 462, 200, 1400); // Map Analog value to duty cycle (for motor speed)
-        motorStep = constrain(motorStep, 200, 1400); // Prevents lower values of NTC overflowing map function result and bypassing max speed
+        motorStep = map(tempValue, tempThreshold, 462, 200, 800); // Map Analog value to duty cycle (for motor speed)
+        motorStep = constrain(motorStep, 200, 800); // Prevents lower values of NTC overflowing map function result and bypassing max speed
         stepperMotor.setSpeed(motorStep);
         currentMode = 2;
 

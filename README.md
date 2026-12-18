@@ -33,9 +33,3 @@ Jika semua dependensi sudah tersedia dan siap digunakan, lakukan setup dan jalan
 3. Pastikan 'ESP32 Dev Module' telah muncul sebagai pilihan dropdown di bagian kanan tombol _Start Debugging_.
 4. Lakukan Tools > Serial Monitor (Atau shortcut ctrl + shift + M) untuk membuka serial monitor.
 5. Atur properti serial monitor sehingga menggunakan 'New Line' dan '115200 baud' agar sesuai dengan inisialisasi Serial.begin() pada kode.
-
-# Dokumentasi
-
-Adapun dokumentasi rangkaian disertakan sebagai berikut:
-
-
